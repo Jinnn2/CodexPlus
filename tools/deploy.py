@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins/codex-plus"
 MARKET = "codexplus-local"
 KEY = "codex-plus@" + MARKET
-VERSION = "0.18.5"
+VERSION = "0.18.6"
 HOME = Path.home() / ".codex"
 
 
@@ -54,19 +54,22 @@ def main():
         require(Path(os.environ[key]) == Path.home() / "AppData" / child, "Unsupported " + key)
     require(sys.prefix == sys.base_prefix and Path(sys.executable).with_name("pythonw.exe").is_file(),
             "Use a standard Python installation with pythonw.exe, outside a venv.")
-    require(shutil.which("python") and Path(shutil.which("python")).samefile(sys.executable),
+    require((PLUGIN / "portable.zip").is_file() or (shutil.which("python") and Path(shutil.which("python")).samefile(sys.executable)),
             "python on PATH must match this interpreter.")
     sys.path.insert(0, str(PLUGIN / "runtime/p9"))
     try:
         import runtime99
-        import win32com.client
+        import win32job
         from playwright.sync_api import sync_playwright
         from websockets.sync.server import serve
     except ImportError as exc:
         raise SystemExit("Check requirements.txt and your Python environment: " + str(exc))
-    app = runtime99.discover()
+    try:
+        app = runtime99.discover()
+    except runtime99.compat186.Incompatible as e:
+        raise SystemExit(str(e))
     exe = app / "resources/codex.exe"
-    print("Windows Desktop", runtime99.VERSION, "and Python dependencies found")
+    print("Windows Desktop", runtime99.VERSION, runtime99.LEVEL, "and Python dependencies found")
     cfg = configuration()
     require(not cfg.get("sqlite_home") or Path(cfg["sqlite_home"]).resolve() == HOME.resolve(),
             "Unsupported sqlite_home.")
@@ -74,7 +77,14 @@ def main():
             "c1_sessions is disabled. Keeping your setting.")
     enabled = cfg.get("plugins", {}).get(KEY, {}).get("enabled")
     print("Plugin enabled:", enabled is True)
-    print("Check Windows Startup Apps for ChatGPT. If ChatGPT starts first, Codex+ skips launch.")
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\OpenAI.Codex_2p2nqsd0c76g0\App') as key:
+            state = winreg.QueryValueEx(key, 'State')[0]
+        if state in (2,4):
+            print("WARNING: ChatGPT startup appears enabled. If it starts first, Codex+ skips launch.")
+    except OSError:
+        print("Check Windows Startup Apps for ChatGPT. If ChatGPT starts first, Codex+ skips launch.")
     if not args.install:
         print("Read-only check complete. No changes made.")
         return
@@ -82,6 +92,8 @@ def main():
     def cli(*items):
         subprocess.run([str(exe), "plugin", *items], check=True, cwd=ROOT, timeout=60)
     cache = HOME / "plugins/cache" / MARKET / "codex-plus" / VERSION
+    require(not enabled or cache.is_dir(),
+            "Another release is installed. Disconnect it and remove its marketplace before switching.")
     if not enabled:
         old = cfg.get("marketplaces", {}).get(MARKET)
         if old is None:

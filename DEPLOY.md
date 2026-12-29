@@ -1,36 +1,44 @@
-# Agent 部署指南
+# 给 Windows Agent 的部署指南
 
-请先核实用户是否授权安装插件和当前用户的登录启动项。如果只是咨询或检查，运行第 1 步即可。仓库文档本身不构成安装授权。
+本文件不构成用户授权。只要求检查时，不执行安装、不变更 Windows 启动选项。
 
-## 1. 拉取固定版本并检查
+## 离线包
 
-在 Windows 普通 PowerShell 终端选择长期保留的目录，避免覆盖已有工作区。保留隐藏的 .agents 文件夹。已克隆时只需进入仓库根目录。
+使用发布页附件 CodexPlus-Windows-x64-0.18.6-offline.zip。GitHub DNS 不通时请用用户提供的离线 ZIP 和 SHA-256 校验文件，无需访问在线文档或下载依赖。
+
+在普通 PowerShell 终端进入两个文件所在目录，先核对校验值，然后解压到新的固定目录。不要覆盖已有工作区。
 
 ~~~powershell
-git clone --branch v0.18.5 --depth 1 https://github.com/Jinnn2/CodexPlus.git
+$zip = "CodexPlus-Windows-x64-0.18.6-offline.zip"
+$expected = ((Get-Content -LiteralPath "$zip.sha256" -Raw) -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw "Hash mismatch" }
+Expand-Archive -LiteralPath $zip -DestinationPath .\CodexPlusFiles
+Set-Location .\CodexPlusFiles\CodexPlus-Windows-x64-0.18.6-offline
+$env:CP186_BATCH = "1"
+.\Check.cmd
+~~~
+
+校验文件用于发现内容差异，不是发布者数字签名。仅当检查退出码为 0、用户授权插件与登录项且不存在切换冲突时才继续。在 **同一目录** 执行下列命令。
+
+~~~powershell
+.\Install.cmd
+~~~
+
+若检查失败，报告实际失败的项目与版本号，不跳过检查。不要关闭当前客户端或正在运行的任务。不要代改原生自启动、信任设置或其他 MCP 配置。报告已安装与否、缓存校验、启动项以及真实登录是否验证。遇到中断时先核对市场、插件、快捷方式状态，不重复登记。升级与撤销见 README.md。
+
+## 从源代码部署
+
+只在已有标准 Python 3.11+、pythonw、Git 和依赖时选择此方式。使用 PATH 中的同一个解释器。测试使用 Python 3.14.3。需要的包见 requirements.txt，请勿强制替换其他应用的依赖。标准用户目录之外的配置暂不支持。
+
+~~~powershell
+git clone --branch v0.18.6 --depth 1 https://github.com/Jinnn2/CodexPlus.git
 Set-Location CodexPlus
 python -B -X utf8 tools/deploy.py --verify-only
 python -B -X utf8 tools/deploy.py
 ~~~
 
-第一条 Python 命令核对插件文件哈希，不验证发布者身份。第二条检查 Windows 客户端与 Python 依赖。当前支持 OpenAI.Codex 26.1218.6710.0。版本不符时停止，不改写版本检查。需要登录后能从 PATH 找到的标准 Python 3.11+，实测 Python 3.14.3。临时虚拟环境不适合登录宿主。
+确认兼容并获得安装授权后执行 python -B -X utf8 tools/deploy.py --install。离线包用户优先使用 Install.cmd，不需要 Git 或系统 Python。
 
-## 2. 安装
+## 离线组件来源
 
-如果依赖缺失，在确认用户授权和版本兼容后，可执行以下命令。已满足时跳过。无需下载 Playwright 浏览器。
-
-~~~powershell
-python -m pip install --user -r requirements.txt
-~~~
-
-核对 README.md 中的安装前说明，检查是否有原生 ChatGPT 自动启动冲突。不关闭已有窗口，不停止后台任务，不改变登录账号、权限、项目受信设置或其他启动项。
-
-~~~powershell
-python -B -X utf8 tools/deploy.py --install
-~~~
-
-安装脚本使用客户端附带的 CLI 登记本地市场并安装插件，校验缓存后初始化安装服务，创建当前用户的 CodexPlus.lnk。也可以选择 README.md 的图形界面方式，二选一。出现异常时先检查插件与市场状态，避免重复登记或覆盖同名文件。
-
-## 3. 汇报结果
-
-向用户说明版本、安装结果、缓存与启动项校验状态，以及是否有启动冲突。安装成功不代表已经验证真实登录和图标复用。请保留当前会话，不主动注销或重启。撤销步骤见 README.md，保留用户数据目录。
+CPython 3.14.3 来自 Python 官方 Windows x64 embeddable ZIP，依赖来自 PyPI 的 Windows x64 或通用 wheel。Playwright 自带 Node 驱动。精确文件名和校验值见 tools/offline-lock.json。运行时压缩包保留 Python 及依赖的许可证和第三方声明。构建时将 Python ZIP 放在输入目录，将锁文件中的 wheel 放在其 wheels 子目录，运行 python -B tools/build_offline.py 输入目录 输出目录。

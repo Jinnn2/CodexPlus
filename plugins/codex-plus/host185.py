@@ -26,6 +26,9 @@ def run(app,handle,enabled,status):
             env=env,headless=False,ignore_default_args=True,no_viewport=True,timeout=45000,
             color_scheme='null',reduced_motion='null',forced_colors='null',contrast='null',
             args=['--user-data-dir='+str(profile),'--remote-debugging-pipe'])
+        if not c.ready.wait(18):
+            status('relay-unavailable')
+            raise RuntimeError('Desktop handshake failed')
         windows=p11.Windows(c)
         if not ctx.pages:ctx.wait_for_event('page',timeout=30000)
         announced=False
@@ -40,8 +43,12 @@ def run(app,handle,enabled,status):
                         break
                 pages=windows.tick(ctx)
                 if not announced and windows.versions and c.ready.is_set():
-                    announced=True
-                    status('ready')
+                    # Project controls are attached on a refresh after the sidebar exists.
+                    if any(p in windows.versions and p.locator('#home19').count()==1 for p in pages):
+                        announced=True
+                        status('ready')
+                    else:
+                        windows.refresh=0
                 (pages or ctx.pages)[0].wait_for_timeout(300)
             except (Error,IndexError):
                 if not ctx.pages:break

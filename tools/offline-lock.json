@@ -1,0 +1,9 @@
+{
+  "python-3.14.3-embed-amd64.zip": "ad4961a479dedbeb7c7d113253f8db1b1935586b73c27488712beec4f2c894e6",
+  "greenlet-3.5.6-cp314-cp314-win_amd64.whl": "f8f0bd690e1a41294ac87905e8121c81a3761ec2583c768f13467428606c8c7a",
+  "playwright-1.63.0-py3-none-win_amd64.whl": "2f9a707a6c6c91157ed77bff2b8caeb04b3c8d46e70d585fc134298cbe4b5cc6",
+  "pyee-13.0.1-py3-none-any.whl": "af2f8fede4171ef667dfded53f96e2ed0d6e6bd7ee3bb46437f77e3b57689228",
+  "pywin32-312-cp314-cp314-win_amd64.whl": "a4dd3a848290ef724347b19f301045831d8e802fa4464f491b98b1e0a081432e",
+  "typing_extensions-4.15.0-py3-none-any.whl": "f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548",
+  "websockets-16.1.1-cp314-cp314-win_amd64.whl": "4e8d01cc3bcae7bbf8167f944aeafefed590fae5693552bba9794a9df68371cc"
+}

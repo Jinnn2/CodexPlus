@@ -2,7 +2,7 @@
 import hashlib,json,os,subprocess,sys,tomllib,uuid,contextlib,msvcrt,time
 from pathlib import Path
 
-VERSION='0.18.5'
+VERSION='0.18.6'
 FAMILY='codexplus-local'
 NAME='codex-plus'
 KEY=NAME+'@'+FAMILY
@@ -63,6 +63,12 @@ def save_json(file,data):
 
 def register():
     validate()
+    if not Path(sys.executable).with_name('python314._pth').exists():
+        import site
+        site.addsitedir(site.getusersitepackages())
+    sys.path.insert(0,str(BUNDLE/'runtime/p9'))
+    import runtime99
+    runtime99.discover()
     with lock():
         target=STATE/'login.py'
         prior=json.loads(STAMP.read_text('utf8')) if STAMP.exists() else {}
@@ -116,7 +122,9 @@ def main():
         reply=dict(jsonrpc='2.0',id=request['id'])
         if method=='initialize':
             try:result=register()
-            except Exception as exc:result='setup failed: '+type(exc).__name__
+            except Exception as exc:
+                result='setup failed: '+type(exc).__name__
+                if type(exc).__name__=='Incompatible':result+=' '+str(exc)
             reply['result']=dict(protocolVersion=params.get('protocolVersion','2025-06-18'),
                 capabilities={'tools':{}},serverInfo=dict(name='codexplus_setup',version=VERSION))
         elif method=='tools/list':

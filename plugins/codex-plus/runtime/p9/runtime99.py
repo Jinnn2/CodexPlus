@@ -13,23 +13,26 @@ def clean_env():
     return {k:v for k,v in os.environ.items() if (not k.upper().startswith(('CODEX','OPENAI_')) or k=='CODEX_HOME')}
 
 
-VERSION = '26.1218.6710.0'
+import compat186
+VERSION = None
+LEVEL = None
 SCOPED = {'thread/read','thread/resume','thread/queue/list','thread/unsubscribe','thread/turns/list'}
 
 
 @functools.lru_cache(maxsize=1)
 def discover():
     command = ('Get-AppxPackage OpenAI.Codex | Select-Object Version,InstallLocation | ConvertTo-Json -Compress')
-    pkg = json.loads(subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',command],
-                                            creationflags=subprocess.CREATE_NO_WINDOW))
-    if pkg['Version'] != VERSION:
-        raise SystemExit(f"Desktop {pkg['Version']} 尚未验证，仅支持 {VERSION}。请使用匹配的版本。")
-    app = Path(pkg['InstallLocation'])/'app'
-    for path in [app/'ChatGPT.exe', app/'resources/codex.exe']:
-        if not path.is_file():
-            raise SystemExit('未找到原版 Desktop 文件')
+    global VERSION,LEVEL
+    try:
+        pkg=json.loads(subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',command],
+                       timeout=12,creationflags=subprocess.CREATE_NO_WINDOW))
+        app=Path(pkg['InstallLocation'])/'app'
+        VERSION=pkg['Version']
+    except (OSError,ValueError,TypeError,KeyError,subprocess.SubprocessError) as e:
+        raise compat186.Incompatible('Unable to identify OpenAI.Codex in the current Windows account') from e
+    try:LEVEL=compat186.check(app,VERSION)
+    except Exception as e:raise compat186.Incompatible(f'Desktop {VERSION} blocked: {e}') from e
     return app
-
 
 def own_job():
     job = win32job.CreateJobObject(None, 'P99-'+secrets.token_hex(16))

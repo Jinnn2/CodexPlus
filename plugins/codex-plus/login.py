@@ -7,7 +7,7 @@ INFO=HERE/'owner.json'
 HOME=Path.home()/'.codex'
 LINK=Path(os.environ['APPDATA'])/'Microsoft/Windows/Start Menu/Programs/Startup/CodexPlus.lnk'
 KEY='codex-plus@codexplus-local'
-VERSION='0.18.5'
+VERSION='0.18.6'
 BUNDLE=HOME/'plugins/cache/codexplus-local/codex-plus'/VERSION
 RUNTIME=BUNDLE/'runtime'
 
@@ -58,10 +58,14 @@ def main():
     if len(sys.argv)==1 and existing():
         status('existing-desktop-skipped')
         return
-    site.addsitedir(site.getusersitepackages())
+    if not Path(sys.executable).with_name('python314._pth').exists():
+        site.addsitedir(site.getusersitepackages())
     sys.path[:0]=[str(RUNTIME/x) for x in ('p22','p21','p9')]+[str(BUNDLE)]
     import runtime99,approval16,store98,host185
-    app=runtime99.discover()
+    try:app=runtime99.discover()
+    except runtime99.compat186.Incompatible:
+        status('incompatible-keep-stock')
+        return
     if store98.HOME!=HOME:raise ValueError('Profile mismatch')
     if len(sys.argv)==3 and sys.argv[1]=='--window':
         host185.run(app,int(sys.argv[2]),enabled,status)

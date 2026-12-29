@@ -79,7 +79,7 @@ def launch_request(req):
     env={k:v for k,v in os.environ.items() if k.upper() in {
         'PATH','SYSTEMROOT','WINDIR','SYSTEMDRIVE','PATHEXT','COMSPEC','PROGRAMFILES','PROGRAMDATA',
         'USERPROFILE','HOME','HOMEDRIVE','HOMEPATH','LOCALAPPDATA','APPDATA','TMP','TEMP','USERNAME'}}
-    code="import json,sys,runner99 as runner;print(json.dumps(runner.perform(json.load(sys.stdin))))"
+    code="import json,sys,os;sys.path.insert(0,os.getcwd());import runner99 as runner;print(json.dumps(runner.perform(json.load(sys.stdin))))"
     result=subprocess.run([sys.executable,'-B','-X','utf8','-c',code],cwd=os.path.dirname(runner.__file__),
                           input=json.dumps(req).encode(),capture_output=True,env=env,timeout=15,check=True)
     return json.loads(result.stdout)

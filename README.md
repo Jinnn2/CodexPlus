@@ -1,28 +1,35 @@
-# Codex+ 0.18.5 · Windows 本地插件
+# Codex+ 0.18.6 · Windows x64
 
-提供项目概览、团队、任务、动态、用量、设置、会话树及 26 个协作工具。**连接后会创建当前用户的登录启动项**。其他用户的 Agent 可按 [部署指南](DEPLOY.md) 操作。
+用于 Windows 官方客户端的第三方本地插件。包含 P22.6 的项目页、会话树、角色、规划助手、用量统计、动态与协作工具。未获 OpenAI 签名或认证。
 
-## 交给 Agent
+**[下载离线安装包](https://github.com/Jinnn2/CodexPlus/releases/download/v0.18.6/CodexPlus-Windows-x64-0.18.6-offline.zip)** · [SHA-256](https://github.com/Jinnn2/CodexPlus/releases/download/v0.18.6/CodexPlus-Windows-x64-0.18.6-offline.zip.sha256) · [Agent 部署指南](DEPLOY.md)
 
-> 请从 https://github.com/Jinnn2/CodexPlus 拉取 v0.18.5，阅读 README.md 和 DEPLOY.md，核对本机版本与依赖。若兼容，我授权为当前用户安装此插件和登录启动项。不要关闭当前客户端、重启系统或改变其他启动项。请报告安装结果、验证范围和回退方法。
+请下载名称带有 **offline.zip** 的附件。GitHub 自动生成的 Source code 和 git clone 只包含源码，没有内置 Python。若目标网络无法连接 GitHub，可在其他机器上下载离线包及校验文件，直接传给目标用户或 Agent。
 
-本地第三方插件，未经 OpenAI 发布或签名。匹配 Windows OpenAI.Codex 26.1218.6710.0 和 P22.6。版本不匹配时请保留原入口。实际 Windows 登录与开始菜单激活需要在当前任务结束后单独验证。
+## 兼容性
 
-## 安装前
+- 支持范围为 Windows x64 的 OpenAI.Codex **26.1218.*.* 系列**，每次登录启动重新检查。实测构建为 26.1218.6710.0 与 26.1218.14179.0。
+- 同系列其他构建按能力检测放行。检查应用包身份、程序入口、侧栏及项目标记、单实例与服务连接标记、官方服务导出的 JSON Schema。通过时标记 capability-checked，不代表完成真实窗口验收。
+- 跨系列或缺少关键接口时停止增强启动，保留官方入口。请勿降级、强行跳过检查或覆盖权限。若不兼容，请提供 Check.cmd 输出和客户端版本，不要发送账户凭据或聊天记录。
+- 实测在私有 Windows 桌面进行，目标版本使用该构建的真实应用文件及合成会话。尚未验证所有用户的真实登录、无参数的开始菜单 AppX 激活、账号权限和外部 SSH 任务。
 
-适用于当前用户的标准目录布局。要求命令行 python 指向带 pythonw 的 Python 3.11 以上版本，安装 pywin32、playwright、websockets，测试环境为 Python 3.14、pywin32 312、Playwright 1.63.0、websockets 16.1.1。使用已安装的官方客户端。无需另外下载浏览器。
+## 离线安装
 
-安装会登记一个可见的当前用户登录启动项 CodexPlus.lnk。无需管理员权限。登录时它会启动本地监督进程、官方服务和隐藏的官方窗口，使用 Playwright 管道和回环连接加载增强界面。请仅安装可信来源。不要同时启用官方自动启动和其他预启动器。安装前先确认无运行中的会话和后台任务，并正常退出旧增强入口。它不会主动关闭其他实例。
+1. 需要已经安装的 Windows 官方客户端。将 ZIP 完整解压到固定的本地短路径，保留 .agents、plugins 和 tools。尽量使用普通用户，不需要管理员权限。
+2. 双击 **Check.cmd**。它在临时目录运行检测，不安装插件、不创建启动项。若提示 ChatGPT 自启动冲突，先核对 Windows 设置。不要在客户端升级、任务运行或会话繁忙时切换。
+3. 阅读下方行为说明后，在官方「插件 → 添加 → 添加插件市场」填入解压后含 .agents 的根目录，点击「Codex+ → 连接」。也可双击 **Install.cmd** 使用本地 CLI 安装。两种方式选一种即可。
+4. 无需安装 Python、Git、pip 或 Playwright 浏览器。已有 Python 3.9 可以保留。离线范围为插件安装和本地运行组件，不包括官方客户端下载、登录和远程模型服务。
 
-## 安装与使用
+## 日常使用与回退
 
-1. 将压缩包完整解压到固定目录，保留 .agents 和 plugins。保留解压目录以供市场刷新。
-2. 在官方客户端选择「插件 → 添加 → 添加插件市场」，将包含 .agents 的 CodexPlus-Windows-0.18.5 目录完整路径填入来源框。
-3. 在 Codex+ 本地插件市场点击 Codex+ 的「连接」。安装服务名称为 codexplus_setup，其 login_status 工具可检查启动项和最近一次运行状态。连接后不会重启当前窗口。
-4. 下次 Windows 登录时等待预启动，再点击 Windows 中名为 ChatGPT 的官方图标。增强窗口提供项目页、规划、用量和会话侧栏，沿用 P22.6 的数据目录和 c1_sessions 工具。若已经有客户端，启动项会退出。彻底退出后再次点击图标可能只启动普通版。保留 Start-P22.cmd 作为回退入口。
+安装服务 codexplus_setup 会为当前用户添加 CodexPlus.lnk 登录启动项，并把私有运行时放在 %LOCALAPPDATA%/CodexPlus-Login。安装不接管当前会话。下一次 Windows 登录时宿主会用 Playwright 的本地管道和回环服务预启动隐藏窗口，加载增强并注册 c1_sessions。原有项目数据保留在 CodexPlus-P98 和 .codex。不要同时使用多个启动器。
 
-## 关闭与回退
+可调用 login_status 或查看 %LOCALAPPDATA%/CodexPlus-Login/last.json。ready 表示窗口已挂载。此时点击 ChatGPT 官方图标可尝试复用。若原生 ChatGPT 先启动，宿主会跳过本次启动。彻底退出后直接点击图标可能只启动原版。需要让增强优先时，请自行核对 Windows「设置 → 应用 → 启动」中的 ChatGPT 原生自启动。
 
-在「插件 → Codex+ → 更多操作」选择「断开连接」。请正常退出窗口。下次登录时入口会检查安装状态并移除它创建且内容未变的快捷方式。若要立即停用，打开 shell:startup，移除 CodexPlus.lnk。确认已退出后可移除 %LOCALAPPDATA% 下的 CodexPlus-Login 文件夹。保留 CodexPlus-P98 和 .codex，其中包含原有用户数据。
+升级旧版请先在客户端断开旧插件，移除旧的本地市场绑定，正常退出后再从新解压目录添加。安装器不会覆盖其他来源的同名市场。切换之前保留旧包便于回退。
 
-当前用户标准目录之外的配置、不同 sqlite_home、已经显式停用 c1_sessions、重定向目录和外部同名快捷方式不在支持范围内。登录状态文件为 %LOCALAPPDATA%/CodexPlus-Login/last.json。若出现错误，请先核对该文件，不要在运行期间重复拉起客户端。
+卸载时选择「插件 → Codex+ → 更多操作 → 断开连接」。正常退出后，下次登录会清理自有且未经修改的快捷方式。也可以用 shell:startup 手动移除 CodexPlus.lnk。确认退出后可删除 CodexPlus-Login 和解压目录，保留 CodexPlus-P98 和 .codex。不要删除用户数据。
+
+## 给 Agent 的请求
+
+> 请按 Codex+ v0.18.6 离线包中的 DEPLOY.md 部署，先核对哈希和运行 Check.cmd。如果兼容，我授权为当前用户安装插件及登录启动项。不要改动其他启动项、权限或现有会话，不要注销、重启或强制关闭进程。请分别报告安装结果和仍待实际登录验证的项目。

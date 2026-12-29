@@ -1,6 +1,7 @@
 """User-owned project work. A completed row is the single immutable report."""
 import json, sys, time
 from pathlib import Path
+if __name__=='__main__':sys.path.insert(0,str(Path(__file__).resolve().parent))
 import attention204, sessions16, store98, protocol99 as mcp
 
 RULES = """
