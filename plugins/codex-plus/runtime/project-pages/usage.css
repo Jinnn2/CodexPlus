@@ -1,0 +1,22 @@
+.usage21{padding:22px var(--pad,24px) 32px;max-width:1360px;margin:auto;font-variant-numeric:tabular-nums}
+.usage21 .uHead,.uDates,.uMetrics,.uLine,.uLine>span:first-child{display:flex;align-items:center;gap:8px}
+.usage21 .uHead{justify-content:space-between;flex-wrap:wrap}
+.usage21 h2{margin:0}
+.usage21 .uDates{margin-top:12px;justify-content:flex-end}
+.usage21 .uDates input{width:auto}
+.usage21 .uMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:20px;padding:24px 0 12px}
+.uMetrics strong{display:block;font-size:clamp(19px,2.1cqi,28px);margin-top:6px}
+.usage21 small,.usage21 .muted,.uNote{font-size:13px;color:var(--muted)}
+.usage21 p{margin:8px 0;line-height:1.6}
+.uGraph{display:flex;height:132px;border-bottom:1px solid var(--edge);margin:10px 0;justify-content:space-around}
+.uGraph button{flex:1;display:flex;align-items:flex-end;justify-content:center;border:0;min-width:0;padding:0}
+.uGraph span{width:72%;max-width:48px;min-height:2px;border-radius:4px 4px 0 0;background:var(--accent)}
+.uGraph span.partial{background:var(--amber)}
+.uDetail{font-size:14px}
+.uTable{overflow:auto;margin-top:12px}
+.uLine{display:grid;grid-template-columns:minmax(185px,1fr) repeat(3,minmax(108px,16%));min-width:545px;text-align:right;border-bottom:1px solid var(--edge);min-height:42px;font-size:14px}
+.uLine:first-child{color:var(--muted);font-size:12px}
+.uLine>span:first-child{text-align:left;min-width:0;overflow:hidden}
+.uLine button,.uLine i{width:20px;flex:none;padding:0;font-size:18px}
+.uNote{margin-top:16px}
+.stats .cost21{color:var(--accent);padding:5px 10px}

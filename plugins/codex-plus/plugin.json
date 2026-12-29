@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codex-plus",
+  "version": "0.18.5",
+  "description": "连接后为当前 Windows 用户添加 CodexPlus 登录启动项。下次登录预启动带项目页与协作工具的客户端。",
+  "author": {
+    "name": "Codex+ local"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Codex+",
+        "shortDescription": "连接后为当前 Windows 用户添加 CodexPlus 登录启动项。下次登录预启动带项目页与协作工具的客户端。"
+      }
+    }
+  }
+}
